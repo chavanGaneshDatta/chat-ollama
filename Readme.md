@@ -1,4 +1,4 @@
-# 🤖 Local Ollama Chat Application
+# 🤖 Local Ollama Chat Application with Dockerization
 
 A modern chat application built with **React**, **Express.js**, and **Ollama** that allows users to interact with a locally running Large Language Model (LLM). The application features a clean chat interface, message history, loading indicators, and the ability to clear conversations.
 
@@ -168,6 +168,149 @@ http://localhost:5173
 
 ---
 
+# 🐳 Docker Support
+
+This project can be run inside a Docker container using a multi-stage Docker build. The React frontend is built into static files and served by the Express backend.
+
+## Prerequisites
+
+- Docker Desktop (Windows/macOS) or Docker Engine (Linux)
+- Ollama installed and running on the host machine
+
+Start Ollama:
+
+```bash
+ollama serve
+```
+
+Pull the required model:
+
+```bash
+ollama pull llama3.2
+```
+
+---
+
+## Build the Docker Image
+
+From the project root directory:
+
+```bash
+docker build -t chat-ollama .
+```
+
+---
+
+## Run the Docker Container
+
+### Windows / macOS
+
+```bash
+docker run -d \
+--name chat-ollama \
+-p 3000:3000 \
+-e OLLAMA_URL=http://host.docker.internal:11434 \
+chat-ollama
+```
+
+### Linux
+
+```bash
+docker run -d \
+--name chat-ollama \
+-p 3000:3000 \
+--add-host=host.docker.internal:host-gateway \
+-e OLLAMA_URL=http://host.docker.internal:11434 \
+chat-ollama
+```
+
+---
+
+## Access the Application
+
+Open your browser and visit:
+
+```
+http://localhost:3000
+```
+
+The Express server serves the React application, and all chat requests are forwarded to the locally running Ollama server.
+
+---
+
+## Useful Docker Commands
+
+### View Running Containers
+
+```bash
+docker ps
+```
+
+### View Container Logs
+
+```bash
+docker logs chat-ollama
+```
+
+### Stop the Container
+
+```bash
+docker stop chat-ollama
+```
+
+### Start the Container Again
+
+```bash
+docker start chat-ollama
+```
+
+### Remove the Container
+
+```bash
+docker rm -f chat-ollama
+```
+
+### Remove the Docker Image
+
+```bash
+docker rmi chat-ollama
+```
+
+---
+
+## Docker Architecture
+
+```
+                   Browser
+                      │
+                      ▼
+              localhost:3000
+                      │
+        +----------------------------+
+        |   Docker Container         |
+        |----------------------------|
+        | Express.js Backend         |
+        | React (Vite Build)         |
+        +-------------+--------------+
+                      │
+                      │ HTTP
+                      ▼
+        host.docker.internal:11434
+                      │
+                      ▼
+             Ollama (Llama 3.2)
+```
+
+---
+
+## Notes
+
+- The frontend is built using Vite and served by the Express backend.
+- Ollama is **not** bundled inside the Docker image.
+- Ensure the Ollama server is running before starting the Docker container.
+- The backend communicates with Ollama using the `OLLAMA_URL` environment variable.
+
+---
 ## 💡 How It Works
 
 1. The user enters a prompt in the React application.
