@@ -1,11 +1,19 @@
 import express from "express";
 import cors from "cors";
 import axios from "axios";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+
+dotenv.config();
 
 const app = express();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
 }));
 
 app.use(express.json());
@@ -21,20 +29,16 @@ app.post("/chat", async (req, res) => {
         const { message } = req.body;
 
         const response = await axios.post(
-            "http://localhost:11434/api/generate",
+            `${process.env.OLLAMA_URL}/api/generate`,
             {
-                model: "llama3.2",
+                model: process.env.OLLAMA_MODEL || "llama3.2",
                 prompt: message,
                 stream: false,
-            },
-            {
-                headers: {
-                    "Content-Type": "application/json",
-                },
             }
         );
 
         res.json(response.data);
+
     } catch (err) {
         console.error(err.message);
 
@@ -44,6 +48,14 @@ app.post("/chat", async (req, res) => {
     }
 });
 
-app.listen(3000, () => {
-    console.log("Server started on port 3000");
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/{*any}", (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+const PORT = process.env.SERVER_PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server started on port ${PORT}`);
 });
